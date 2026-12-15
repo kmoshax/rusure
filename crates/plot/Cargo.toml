@@ -1,0 +1,13 @@
+[package]
+name = "plot"
+description = "Robot geometry, path optimisation, motion planning and servo model. no_std: runs on the PC, in the browser (wasm) and on the ESP32."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+libm = "0.2"
+
+[features]
+default = []
+std = []

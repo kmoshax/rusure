@@ -1,0 +1,25 @@
+[package]
+name = "rusure"
+version = "0.1.0"
+edition = "2021"
+description = "rusure robot firmware (ESP32): own Wi-Fi, calibration page, drawing from the phone"
+
+[[bin]]
+name = "rusure"
+harness = false
+
+[profile.release]
+opt-level = "s"
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+log = "0.4"
+anyhow = "1"
+esp-idf-svc = "0.51"
+embedded-svc = "0.28"
+plot = { path = "../../crates/plot" }
+
+[build-dependencies]
+embuild = "0.33"

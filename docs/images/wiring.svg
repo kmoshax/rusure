@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>rusure wiring (real build)</title>
+  <style>
+    .box { fill: #ffffff; stroke: #333333; stroke-width: 2; }
+    .name { font-weight: bold; font-size: 14px; }
+    .small { font-size: 12px; fill: #444444; }
+    .v5 { stroke: #d62828; stroke-width: 3; fill: none; }
+    .gnd { stroke: #6b3e1f; stroke-width: 3; fill: none; }
+    .sig { stroke: #f08c00; stroke-width: 3; fill: none; }
+    .usb { stroke: #888888; stroke-width: 5; fill: none; }
+    .wifi { stroke: #1c7ed6; stroke-width: 2.5; stroke-dasharray: 9 6; fill: none; }
+    .dot { stroke: none; }
+  </style>
+  <rect width="1000" height="690" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="20" font-weight="bold">rusure wiring (real build)</text>
+
+  <!-- 5 V supply -->
+  <rect class="box" x="30" y="60" width="150" height="60" rx="6"/>
+  <text class="name" x="105" y="86" text-anchor="middle">5 V USB charger</text>
+  <text class="small" x="105" y="105" text-anchor="middle">2 A or more</text>
+  <path class="usb" d="M105 120 V170"/>
+  <text class="small" x="112" y="150">USB cable</text>
+  <rect class="box" x="30" y="170" width="150" height="50" rx="6"/>
+  <text class="name" x="88" y="192" text-anchor="middle">USB breakout</text>
+  <text class="small" x="170" y="189" text-anchor="end">+5V</text>
+  <text class="small" x="170" y="214" text-anchor="end">GND</text>
+
+  <!-- breadboard rails -->
+  <rect x="220" y="192" width="500" height="56" rx="4" fill="#f3f1ea" stroke="#cccccc"/>
+  <text class="small" x="232" y="186">Breadboard power rails</text>
+  <path class="v5" d="M180 185 H205 V200 H710"/>
+  <path class="gnd" d="M180 210 H215 V240 H745 V330 H760"/>
+  <text class="small" x="480" y="188">+5 V rail</text>
+  <text class="small" x="655" y="262">GND rail</text>
+  <text class="small" x="740" y="292" text-anchor="end">common ground</text>
+
+  <!-- capacitor across the rails -->
+  <path class="v5" d="M665 200 V214"/>
+  <path class="gnd" d="M665 226 V240"/>
+  <path d="M655 214 H675 M655 226 H675" stroke="#333333" stroke-width="2.5"/>
+  <text class="small" x="678" y="224" font-size="10">1000 µF</text>
+
+  <!-- ESP32-CAM -->
+  <rect class="box" x="400" y="60" width="160" height="90" rx="6"/>
+  <text class="name" x="480" y="84" text-anchor="middle">ESP32-CAM</text>
+  <text class="small" x="480" y="102" text-anchor="middle">(AI-Thinker) camera</text>
+  <text class="small" x="480" y="119" text-anchor="middle">192.168.71.50</text>
+  <text class="small" x="450" y="143" text-anchor="middle">5V</text>
+  <text class="small" x="550" y="144" text-anchor="end">GND</text>
+  <path class="v5" d="M450 150 V200"/>
+  <path class="gnd" d="M560 140 H725 V240"/>
+
+  <!-- laptop -->
+  <rect class="box" x="790" y="60" width="170" height="70" rx="6"/>
+  <text class="name" x="875" y="88" text-anchor="middle">Laptop or phone</text>
+  <text class="small" x="875" y="108" text-anchor="middle">web browser</text>
+
+  <!-- ESP32 DevKit -->
+  <rect class="box" x="760" y="300" width="170" height="220" rx="6"/>
+  <text class="name" x="845" y="372" text-anchor="middle">ESP32 DevKit</text>
+  <text class="small" x="845" y="391" text-anchor="middle">Wi-Fi AP "rusure-setup"</text>
+  <text class="small" x="845" y="408" text-anchor="middle">192.168.71.1</text>
+  <text class="small" x="768" y="334">GND</text>
+  <text class="small" x="768" y="434">GPIO13</text>
+  <text class="small" x="768" y="464">GPIO27</text>
+  <text class="small" x="768" y="494">GPIO14</text>
+  <path class="usb" d="M900 130 V300"/>
+  <text class="small" x="907" y="205">USB</text>
+  <text class="small" x="907" y="221">(power)</text>
+
+  <!-- servos -->
+  <rect class="box" x="250" y="440" width="120" height="70" rx="6"/>
+  <text class="name" x="310" y="470" text-anchor="middle">SG90</text>
+  <text class="small" x="310" y="489" text-anchor="middle">left arm</text>
+  <rect class="box" x="400" y="440" width="120" height="70" rx="6"/>
+  <text class="name" x="460" y="470" text-anchor="middle">SG90</text>
+  <text class="small" x="460" y="489" text-anchor="middle">right arm</text>
+  <rect class="box" x="550" y="440" width="120" height="70" rx="6"/>
+  <text class="name" x="610" y="470" text-anchor="middle">SG90</text>
+  <text class="small" x="610" y="489" text-anchor="middle">pen lift</text>
+
+  <!-- servo power: red to +5 V (hops over the GND rail), brown to GND -->
+  <path class="v5" d="M280 440 V246 A6 6 0 0 1 280 234 V200"/>
+  <path class="gnd" d="M310 440 V240"/>
+  <path class="v5" d="M430 440 V246 A6 6 0 0 1 430 234 V200"/>
+  <path class="gnd" d="M460 440 V240"/>
+  <path class="v5" d="M580 440 V246 A6 6 0 0 1 580 234 V200"/>
+  <path class="gnd" d="M610 440 V240"/>
+
+  <!-- servo signals to the ESP32 DevKit -->
+  <path class="sig" d="M340 510 V600 H740 V490 H760"/>
+  <path class="sig" d="M490 510 V580 H720 V460 H760"/>
+  <path class="sig" d="M640 510 V560 H700 V430 H760"/>
+  <text class="small" x="350" y="594">left arm signal: GPIO14</text>
+  <text class="small" x="500" y="574">right arm: GPIO27</text>
+  <text class="small" x="606" y="545" text-anchor="end">pen lift: GPIO13</text>
+
+  <!-- Wi-Fi links -->
+  <path class="wifi" d="M560 80 H790"/>
+  <text class="small" x="675" y="72" text-anchor="middle" fill="#1c7ed6">Wi-Fi</text>
+  <path class="wifi" d="M820 130 V300"/>
+  <text class="small" x="814" y="221" text-anchor="end" fill="#1c7ed6">Wi-Fi</text>
+  <path class="wifi" d="M480 60 V46 H980 V410 H930"/>
+  <text class="small" x="975" y="250" text-anchor="end" fill="#1c7ed6">Wi-Fi</text>
+
+  <!-- connection dots -->
+  <g class="dot">
+    <circle cx="230" cy="200" r="4" fill="#d62828"/>
+    <circle cx="230" cy="240" r="4" fill="#6b3e1f"/>
+    <circle cx="280" cy="200" r="4" fill="#d62828"/>
+    <circle cx="430" cy="200" r="4" fill="#d62828"/>
+    <circle cx="450" cy="200" r="4" fill="#d62828"/>
+    <circle cx="580" cy="200" r="4" fill="#d62828"/>
+    <circle cx="665" cy="200" r="4" fill="#d62828"/>
+    <circle cx="310" cy="240" r="4" fill="#6b3e1f"/>
+    <circle cx="460" cy="240" r="4" fill="#6b3e1f"/>
+    <circle cx="610" cy="240" r="4" fill="#6b3e1f"/>
+    <circle cx="665" cy="240" r="4" fill="#6b3e1f"/>
+    <circle cx="725" cy="240" r="4" fill="#6b3e1f"/>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12">
+    <path class="v5" d="M30 640 H60"/><text x="66" y="644">+5 V (servo red wire)</text>
+    <path class="gnd" d="M220 640 H250"/><text x="256" y="644">GND (servo brown or black wire)</text>
+    <path class="sig" d="M460 640 H490"/><text x="496" y="644">signal (servo orange wire)</text>
+    <path class="usb" d="M660 640 H690"/><text x="696" y="644">USB cable</text>
+    <path class="wifi" d="M790 640 H830"/><text x="836" y="644">Wi-Fi (no wire)</text>
+    <text x="30" y="672" fill="#444444">A dot means connected. A small hop means the wire crosses without touching. The ESP32 DevKit GND must be joined to the servo GND.</text>
+  </g>
+</svg>

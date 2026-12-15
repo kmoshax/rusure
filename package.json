@@ -1,0 +1,15 @@
+{
+  "name": "rusure",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "cd apps/web && bun install",
+    "wasm": "bun tools/wasm.ts",
+    "dev": "bun tools/wasm.ts && cd apps/web && bun run dev",
+    "build": "bun tools/wasm.ts && cd apps/web && bun run build",
+    "check": "cd apps/web && bun run check",
+    "test": "bun tools/test.ts",
+    "firmware": "bun tools/firmware.ts",
+    "ota": "bun tools/ota.ts"
+  }
+}

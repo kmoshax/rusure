@@ -1,0 +1,13 @@
+[package]
+name = "vision"
+description = "Picture -> pen strokes on the 74 x 90 mm page: graphic mode (logos, text), portrait mode (face + line-art model), picture mode."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+plot = { path = "../plot" }
+tract-onnx = "0.23"
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }

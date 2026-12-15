@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>rusure</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#f4f1ea;color:#1c1b19;padding:10px;max-width:560px;margin:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:2;background:#f4f1ea;padding:4px 0}
+.tabs button.sel{background:#1c1b19;color:#fff}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+h2{font-size:17px;color:#c2410c;margin-bottom:2px}
+.sub{font-size:13px;color:#6b665c;margin:4px 0 8px;line-height:1.55}
+.ang{font:800 36px/1 ui-monospace,monospace;text-align:center;margin:6px 0}
+.ang small{font-size:13px;color:#6b665c;font-weight:400}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+button{font:700 16px system-ui;border:0;border-radius:10px;padding:11px 4px;background:#ece8df;color:#1c1b19}
+button:active{transform:scale(.96)}
+.wide{width:100%;margin-top:6px}
+.go{background:#1c1b19;color:#fff}.ok{background:#2f9e44;color:#fff}.no{background:#c92a2a;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.saved{font-size:13px;color:#2f9e44;margin-top:6px;min-height:18px}
+#power{font-size:18px;padding:14px}.on{background:#2f9e44!important;color:#fff}
+#bar{font-size:14px;min-height:20px;margin:4px 2px 8px;line-height:1.5}
+.err{color:#c92a2a}
+ol{padding-left:20px;font-size:14px;line-height:1.7}
+canvas{width:100%;background:#fff;border:2px solid #1c1b19;border-radius:8px;touch-action:none;display:block}
+.robot{text-align:center;font-size:12px;color:#6b665c;margin-top:2px}
+.hide{display:none}
+.span2{grid-column:span 2}
+.gap{margin-top:10px}.gap6{margin-top:6px}.gap8{margin-top:8px}
+#stop{font-size:20px;padding:16px}
+</style>
+</head>
+<body>
+<div class="tabs"><button id="tb0" class="sel" onclick="tab(0)">1 Calibrate</button><button id="tb1" onclick="tab(1)">2 Draw</button></div>
+<div id="bar"></div>
+
+<div id="pg0">
+<div class="card">
+  <ol>
+    <li>Start with the links <b>off</b>. Only the two arms are on.</li>
+    <li>Press "Servos on", then "Center" for each arm.</li>
+    <li>Move each arm until it points straight out, parallel to the front wall. Press "Save".</li>
+    <li>Answer the two questions under each arm.</li>
+    <li>Put on the links, the pen and the base. Then set up the lift servo.</li>
+  </ol>
+  <button id="power" class="wide" onclick="api('enable',{v:S.en?0:1})">Servos on</button>
+</div>
+<div id="arms"></div>
+<div class="card">
+  <h2>Lift servo (GPIO 13)</h2>
+  <div class="sub">Do this when the whole robot is built and on the paper. Lower the pen until its tip just touches the paper, then press "Pen is down". Raise it until the pen is a few mm above the paper, then press "Pen is up".</div>
+  <div class="ang" id="a2">—</div>
+  <div class="btns">
+    <button onclick="nudge(2,-5)">−5</button><button onclick="nudge(2,-1)">−1</button>
+    <button onclick="nudge(2,1)">+1</button><button onclick="nudge(2,5)">+5</button>
+  </div>
+  <div class="row2">
+    <button class="go" onclick="api('save_lift',{which:'down'})">Pen is down</button>
+    <button class="go" onclick="api('save_lift',{which:'up'})">Pen is up</button>
+  </div>
+  <div class="row2 gap6">
+    <button onclick="api('pen',{v:1})">Test: lower</button>
+    <button onclick="api('pen',{v:0})">Test: raise</button>
+  </div>
+  <div class="saved" id="lift"></div>
+</div>
+<div class="card"><button class="wide no" onclick="if(confirm('Delete all calibration values?'))api('reset')">Reset calibration</button></div>
+</div>
+
+<div id="pg1" class="hide">
+<div class="card">
+  <h2>Draw with your finger</h2>
+  <div class="sub">This box is the paper. The robot is at the bottom. Draw, then press "Send to robot".</div>
+  <canvas id="cv" width="900" height="740"></canvas>
+  <div class="robot">▲ robot is here ▲</div>
+  <div class="row3 gap8">
+    <button onclick="undo()">Undo</button><button onclick="clr()">Clear</button><button class="ok" onclick="send()">Send to robot</button>
+  </div>
+</div>
+<div class="card">
+  <h2>Ready shapes</h2>
+  <div class="sub">The shape shows on the screen first. Then press "Send to robot".</div>
+  <div class="row3">
+    <button onclick="shape('square')">Square</button><button onclick="shape('circle')">Circle</button><button onclick="shape('star')">Star</button>
+    <button onclick="shape('house')">House</button><button onclick="shape('spiral')">Spiral</button><button onclick="shape('smile')">Smiley</button>
+    <button onclick="shape('heart')">Heart</button><button onclick="shape('grid')">Grid</button><button onclick="shape('flower')">Flower</button>
+  </div>
+</div>
+<div class="card"><button id="stop" class="wide no" onclick="api('stop')">⏹ Stop</button></div>
+</div>
+
+<script>
+const ARMS=[{s:0,name:'Arm A',pin:14},{s:1,name:'Arm B',pin:27}];
+const PHASE_TEXT={Lift:'Lifting the pen…',Prep:'Getting ready…',Run:'Drawing'};
+const $=id=>document.getElementById(id);
+let S={en:false,target:[90,90,90],trim:[0,0],fwd:[-1,-1],side:[-1,-1],missing:[]};
+
+$('arms').innerHTML=ARMS.map(({s,name,pin})=>`
+<div class="card">
+  <h2>${name} (GPIO ${pin})</h2>
+  <div class="ang" id="a${s}">—</div>
+  <div class="btns">
+    <button onclick="nudge(${s},-10)">−10</button><button onclick="nudge(${s},-1)">−1</button>
+    <button onclick="nudge(${s},-0.5)">−½</button><button onclick="nudge(${s},0.5)">+½</button>
+    <button onclick="nudge(${s},1)">+1</button><button onclick="nudge(${s},10)">+10</button>
+    <button class="span2" onclick="api('center',{s:${s}})">Center 90°</button>
+  </div>
+  <button class="wide go" onclick="api('save_trim',{s:${s}})">Save: arm is straight out, parallel to the wall</button>
+  <div class="sub gap">Press <b>+10</b>. Did the arm move towards the paper (forward)?</div>
+  <div class="row2">
+    <button class="ok" onclick="api('save_fwd',{s:${s},v:1})">Yes, forward</button>
+    <button class="no" onclick="api('save_fwd',{s:${s},v:0})">No, backward</button>
+  </div>
+  <div class="sub gap">Stand <b>behind the robot</b> (the robot is between you and the paper). This arm is on your:</div>
+  <div class="row2">
+    <button onclick="api('save_side',{s:${s},v:0})">Left</button>
+    <button onclick="api('save_side',{s:${s},v:1})">Right</button>
+  </div>
+  <div class="saved" id="t${s}"></div>
+</div>`).join('');
+
+function tab(i){
+  for(const k of [0,1]){$('pg'+k).classList.toggle('hide',k!==i);$('tb'+k).classList.toggle('sel',k===i)}
+  if(i===1)redraw();
+}
+function nudge(s,v){api('nudge',{s,v})}
+function bar(text,isError){const b=$('bar');b.textContent=text;b.className=isError?'err':''}
+async function request(url,options,offline){
+  try{const j=await(await fetch(url,options)).json();if(j.error){bar(j.error,1);return}S=j;show()}
+  catch(e){bar(offline,1)}
+}
+function api(cmd,args={}){
+  return request('/api?'+new URLSearchParams({cmd,...args}),undefined,'No connection to the robot. Check that you are on the rusure-setup Wi-Fi.');
+}
+const signed=v=>(v>=0?'+':'')+v.toFixed(1);
+function show(){
+  const p=$('power');
+  p.textContent=S.en?'Servos are on. Press to turn off':'Servos on';p.classList.toggle('on',S.en);
+  for(let i=0;i<3;i++)$('a'+i).innerHTML=`${S.target[i].toFixed(1)}°`+(i<2?` <small>(${(S.target[i]-S.trim[i]).toFixed(1)} after trim)</small>`:'');
+  for(let i=0;i<2;i++){
+    const dir=S.fwd[i]<0?'direction: not set':(S.fwd[i]?'+ = forward':'+ = backward');
+    const side=S.side[i]<0?'side: not set':(S.side[i]?'on the right':'on the left');
+    $('t'+i).textContent=`Saved: trim ${signed(S.trim[i])}° · ${dir} · ${side}`;
+  }
+  $('lift').textContent=`Saved: down ${S.ldn??'—'}° · up ${S.lup??'—'}°`;
+  let t=S.phase&&S.phase!=='Idle'?`${PHASE_TEXT[S.phase]} ${S.phase==='Run'?`(${S.drawn}/${S.total})`:''}`:(S.msg||'');
+  if(S.missing?.length)t+=(t?' · ':'')+'Missing: '+S.missing.join(', ');
+  bar(t,0);
+}
+setInterval(()=>{if(document.visibilityState==='visible')api('state')},1500);
+api('state');
+
+// canvas x = across (robot's right = right), y = away from the robot (up); page mm
+const PAGE_X=90,PAGE_Y=74,PX=10;
+const cv=$('cv'),ctx=cv.getContext('2d'),W=PAGE_X*PX,H=PAGE_Y*PX;
+let strokes=[],cur=null;
+function toMM(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*PAGE_X,(1-(e.clientY-r.top)/r.height)*PAGE_Y]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cur=[toMM(e)];strokes.push(cur);redraw()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const p=toMM(e),q=cur[cur.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>=0.6){cur.push(p);redraw()}});
+addEventListener('pointerup',()=>cur=null);
+function line(x0,y0,x1,y1){ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
+function redraw(){
+  ctx.clearRect(0,0,W,H);ctx.strokeStyle='#e5e1d8';ctx.lineWidth=1;
+  for(let x=0;x<=PAGE_X;x+=10)line(x*PX,0,x*PX,H);
+  for(let y=0;y<=PAGE_Y;y+=10)line(0,H-y*PX,W,H-y*PX);
+  ctx.strokeStyle='#1c1b19';ctx.lineWidth=5;ctx.lineCap=ctx.lineJoin='round';
+  for(const s of strokes){
+    ctx.beginPath();s.forEach(([x,y],i)=>i?ctx.lineTo(x*PX,H-y*PX):ctx.moveTo(x*PX,H-y*PX));
+    if(s.length===1)ctx.lineTo(s[0][0]*PX+1,H-s[0][1]*PX);
+    ctx.stroke();
+  }
+}
+function undo(){strokes.pop();redraw()}
+function clr(){strokes=[];redraw()}
+function send(){
+  if(!strokes.length){bar('Draw something first',1);return}
+  const body=strokes.map(s=>s.map(([x,y])=>`${y.toFixed(1)},${x.toFixed(1)}`).join(' ')).join('\n');
+  return request('/api/draw',{method:'POST',headers:{'Content-Type':'text/plain'},body},'No connection to the robot');
+}
+
+function poly(n,f){const a=[];for(let i=0;i<=n;i++)a.push(f(i/n));return a}
+function ring(x,y,r,n){return poly(n,t=>[x+r*Math.cos(2*Math.PI*t),y+r*Math.sin(2*Math.PI*t)])}
+const C=[45,37];
+const SHAPES={
+  square:()=>[[[25,17],[65,17],[65,57],[25,57],[25,17]]],
+  circle:()=>[ring(C[0],C[1],22,90)],
+  star:()=>[poly(10,t=>{const k=Math.round(t*10),r=k%2?10:24,a=Math.PI/2+k*Math.PI/5;return[C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)]})],
+  house:()=>[[[28,15],[62,15],[62,40],[28,40],[28,15]],[[25,38],[45,58],[65,38]],[[40,15],[40,28],[50,28],[50,15]],[[53,32],[58,32],[58,37],[53,37],[53,32]]],
+  spiral:()=>[poly(300,t=>{const a=t*6*2*Math.PI,r=2+20*t;return[C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)]})],
+  smile:()=>[ring(C[0],C[1],22,80),ring(37,44,2,20),ring(53,44,2,20),poly(30,t=>{const a=Math.PI*(1.15+0.7*t);return[C[0]+13*Math.cos(a),C[1]+3+13*Math.sin(a)]})],
+  heart:()=>[poly(120,t=>{const a=2*Math.PI*t;return[C[0]+1.3*16*Math.pow(Math.sin(a),3),C[1]+1.3*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/1.1]})],
+  grid:()=>{const s=[];for(let i=0;i<=4;i++){s.push([[25,17+i*10],[65,17+i*10]]);s.push([[25+i*10,17],[25+i*10,57]])}return s},
+  flower:()=>[poly(360,t=>{const a=2*Math.PI*t,r=8+14*Math.abs(Math.cos(2.5*a));return[C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)]}),ring(C[0],C[1],4,40)]
+};
+function shape(name){strokes=SHAPES[name]();redraw()}
+</script>
+</body>
+</html>
