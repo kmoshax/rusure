@@ -46,6 +46,5 @@ Supervisors: Dr. Tamer Medhat, Eng. Hagar Ghazy, Eng. Abdelraouf Hawash.
 
 ## Credits
 
-- Robot design: matixovi, [MakerWorld 978425](https://makerworld.com/en/models/978425)
 - Face detector: YuNet, OpenCV Zoo
 - Line-art model: Informative Drawings, ONNX export by rocca
