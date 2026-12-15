@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0}
+body{font-family:Geist,sans-serif;color:#151515}
+.s{width:1280px;height:720px;padding:64px 80px;position:relative;overflow:hidden;page-break-after:always;background:#F3F1EA}
+.dark{background:#151515;color:#F3F1EA}.yel{background:#FFB800}
+h1{font-family:'Bricolage Grotesque';font-weight:800;font-size:150px;letter-spacing:-6px;line-height:.9}
+h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:64px;letter-spacing:-2px;line-height:1;margin-bottom:36px}
+.k{font-family:'Geist Mono';font-size:15px;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:18px}
+p,li{font-size:26px;line-height:1.4}
+.n{position:absolute;bottom:32px;right:80px;font-family:'Geist Mono';font-size:14px;opacity:.5}
+.row{display:flex;gap:28px}
+.card{background:#fff;border-radius:20px;padding:26px;flex:1}
+.card b{display:block;white-space:nowrap;font-family:'Bricolage Grotesque';font-size:30px;margin-bottom:8px}
+.card span{font-size:19px;line-height:1.4;color:#55534d}
+table{width:100%;border-collapse:collapse;font-size:20px}td,th{padding:9px 12px;border-bottom:1px solid #d9d5ca;text-align:left}th{font-family:'Geist Mono';font-size:14px;text-transform:uppercase;opacity:.6}
+td.r,th.r{text-align:right;font-family:'Geist Mono'}
+.p{text-align:center}.p img{width:160px;height:160px}.p b{display:block;font-size:17px;margin-top:10px;line-height:1.25}.p i{font-style:normal;font-family:'Geist Mono';font-size:12px;opacity:.6}
+</style></head><body>
+
+<section class="s dark"><img src="robot.jpg" style="position:absolute;inset:0;width:1280px;height:720px;object-fit:cover;object-position:20% 50%;transform:translateX(260px) scale(1.05)"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#151515 0%,#151515 30%,rgba(21,21,21,.75) 48%,rgba(21,21,21,0) 70%)"></div><div style="position:relative">
+<img src="logo_mark_y.svg" style="width:104px;margin:-8px 0 22px -6px"><h1>rusure<span style="color:#FFB800">?</span></h1>
+<p style="margin-top:24px;font-size:30px;max-width:560px">A robot that draws what it sees.<br><span style="opacity:.6">Squint to see it.</span></p></div>
+<div style="position:absolute;bottom:52px;left:80px;display:flex;align-items:center;gap:18px"><img src="aplus_y.png" style="height:64px"><div style="font-family:'Geist Mono';font-size:14px;line-height:1.6;letter-spacing:.5px"><span style="color:#FFB800">TEAM A+</span><br><span style="opacity:.6">INTRO TO COMPUTER VISION AND ROBOTICS<br>FACULTY OF AI · KAFRELSHEIKH UNIVERSITY</span></div></div></section>
+
+<section class="s"><div class="k">The idea</div><h2>Point a camera. Get a drawing.</h2>
+<div class="row"><div class="card"><b>What</b><span>An ESP32-CAM takes a photo. Computer vision turns it into pen lines. A small SCARA arm draws them on paper with a real pen.</span></div>
+<div class="card"><b>Creative</b><span>It picks a style by itself: a portrait for faces, clean outlines for logos, a sketch for scenes. Every drawing is a little imperfect, like a human sketch.</span></div>
+<div class="card"><b>Useful</b><span>A low-cost way to learn vision, robot kinematics and embedded systems in one project. Everything runs locally, with no cloud.</span></div></div><div class="n">02</div></section>
+
+<section class="s"><div class="k">How it works</div><h2>Photo → lines → motion</h2>
+<div class="row" style="align-items:stretch">
+<div class="card" style="background:#FFB800"><b>1 · See</b><span style="color:#151515">ESP32-CAM streams video over Wi-Fi. The browser grabs one frame.</span></div>
+<div class="card"><b style="font-size:27px">2 · Understand</b><span>Rust + WebAssembly. YuNet finds faces, a line-art network draws them, edges are thinned and traced.</span></div>
+<div class="card"><b>3 · Plan</b><span>Orders lines for the shortest pen path, then inverse kinematics gives both servo angles for every point.</span></div>
+<div class="card" style="background:#151515"><b style="color:#FFB800">4 · Draw</b><span style="color:#ccc">The ESP32 moves 3 servos: two arms and a pen lift.</span></div></div>
+<p style="margin-top:40px;font-size:22px;color:#55534d">Three styles, chosen automatically: <b>Portrait</b> (a face is found) · <b>Graphic</b> (logos, text) · <b>Scene</b> (everything else).</p><div class="n">03</div></section>
+
+<section class="s dark"><div class="k" style="color:#FFB800;opacity:1">By the numbers</div><h2>Small robot, small bill</h2>
+<div class="row" style="margin-top:130px"><div style="flex:1;border-top:3px solid #FFB800;padding-top:22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:140px;letter-spacing:-5px;line-height:1;color:#F3F1EA">3</div><div style="font-size:22px;margin-top:14px;opacity:.75">servos move everything</div></div><div style="flex:1;border-top:3px solid #FFB800;padding-top:22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:140px;letter-spacing:-5px;line-height:1;color:#F3F1EA">2</div><div style="font-size:22px;margin-top:14px;opacity:.75">ESP32 boards: brain and eye</div></div><div style="flex:1;border-top:3px solid #FFB800;padding-top:22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:140px;letter-spacing:-5px;line-height:1;color:#FFB800">0</div><div style="font-size:22px;margin-top:14px;opacity:.75">cloud calls. It all runs locally</div></div><div style="flex:1;border-top:3px solid #FFB800;padding-top:22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:140px;letter-spacing:-5px;line-height:1;color:#F3F1EA">1.6k</div><div style="font-size:22px;margin-top:14px;opacity:.75">EGP total, estimated</div></div></div><div class="n">04</div></section>
+
+<section class="s"><div class="k">Results · plotter styles</div><h2>Photo in, drawing out</h2>
+<div class="row" style="gap:20px"><div style="flex:1;background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:10px;align-items:center"><img src="selfie_photo.jpg" style="width:100px;height:150px;object-fit:cover;border-radius:12px"><span style="font-size:26px;color:#FFB800;font-weight:700">→</span><img src="res_selfie.png" style="width:180px;height:225px;object-fit:cover;border-radius:8px;border:1px solid #eee"></div>
+<div style="font-family:'Geist Mono';font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#55534d">Crosshatch</div></div><div style="flex:1;background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:10px;align-items:center"><img src="girl_photo.jpg" style="width:100px;height:150px;object-fit:cover;border-radius:12px"><span style="font-size:26px;color:#FFB800;font-weight:700">→</span><img src="res_girl.png" style="width:180px;height:225px;object-fit:cover;border-radius:8px;border:1px solid #eee"></div>
+<div style="font-family:'Geist Mono';font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#55534d">Crosshatch</div></div><div style="flex:1;background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:10px;align-items:center"><img src="parrot_photo.jpg" style="width:100px;height:150px;object-fit:cover;border-radius:12px"><span style="font-size:26px;color:#FFB800;font-weight:700">→</span><img src="res_parrot.png" style="width:180px;height:225px;object-fit:cover;border-radius:8px;border:1px solid #eee"></div>
+<div style="font-family:'Geist Mono';font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#55534d">Squiggle</div></div></div>
+<p style="margin-top:24px;font-size:20px;color:#55534d">Every mark is a simple pen line, so the robot draws it fast. Squint, and the picture appears.</p><div class="n">05</div></section>
+
+<section class="s dark" style="padding:0"><div style="position:absolute;left:0;top:0;height:720px;width:576px;background:#fff"></div><img src="squint.png" style="position:absolute;left:0;top:0;height:720px;width:576px;object-fit:cover">
+<div style="position:absolute;left:660px;top:150px;width:540px"><div class="k" style="color:#FFB800;opacity:1">Try it now</div>
+<h1 style="font-size:170px;color:#FFB800">Squint.</h1>
+<p style="margin-top:30px;font-size:28px">Half-close your eyes. The lines melt into a face.</p>
+<p style="margin-top:18px;font-size:22px;opacity:.6">That is the name: <b style="color:#F3F1EA">rusure?</b> Are you sure you see it?</p></div><div class="n">06</div></section>
+
+<section class="s" style="padding:0;background:#F3F1EA"><img src="wiring.png" style="height:720px;display:block;margin:0 auto"><div class="n">07</div></section>
+
+<section class="s"><div class="k">Components and cost (estimated, EGP)</div><h2>Bill of materials</h2>
+<table><tr><th>Part</th><th class="r">Qty</th><th class="r">Cost</th></tr>
+<tr><td>ESP32 DevKit</td><td class="r">1</td><td class="r">350</td></tr>
+<tr><td>ESP32-CAM (OV2640) + MB programmer</td><td class="r">1</td><td class="r">550</td></tr>
+<tr><td>SG90 servo</td><td class="r">3</td><td class="r">270</td></tr>
+<tr><td>3D-printed parts (PLA, ~53 g)</td><td class="r">12</td><td class="r">150</td></tr>
+<tr><td>5 V 2 A charger + USB breakout</td><td class="r">1</td><td class="r">150</td></tr>
+<tr><td>Breadboard, jumpers, 1000 µF capacitor</td><td class="r">1</td><td class="r">100</td></tr>
+<tr><td>Screws, pen, rubber bands</td><td class="r">—</td><td class="r">50</td></tr>
+<tr><td><b>Total</b></td><td></td><td class="r"><b>≈ 1,620</b></td></tr></table><div class="n">08</div></section>
+
+<section class="s"><div class="k">Honest part</div><h2>Things that went wrong</h2>
+<div class="row">
+<div class="card"><b>Wobbly servos</b><span>Cheap SG90 gears have play, so straight lines get a ~1 mm zigzag and circles come out square.</span><div style="margin-top:18px;font-family:'Geist Mono';font-size:14px;color:#151515;background:#FFB800;display:table;padding:6px 10px;border-radius:6px">FIX · METAL-GEAR MG90S</div></div>
+<div class="card"><b>Lazy pen lift</b><span>The lift servo tilts the arm instead of lifting cleanly, so the raised pen can still drag.</span><div style="margin-top:18px;font-family:'Geist Mono';font-size:14px;color:#151515;background:#FFB800;display:table;padding:6px 10px;border-radius:6px">FIX · BETTER HORN + PEN CLAMP</div></div>
+<div class="card"><b>Walking robot</b><span>The base slides on the table while it draws, and the drawing drifts with it.</span><div style="margin-top:18px;font-family:'Geist Mono';font-size:14px;color:#151515;background:#FFB800;display:table;padding:6px 10px;border-radius:6px">FIX · WEIGHT + RUBBER FEET</div></div>
+</div><p style="margin-top:36px;font-size:22px;color:#55534d">Software can fix a lot. It cannot fix a loose gear.</p><div class="n">09</div></section>
+
+<section class="s"><img src="aplus.png" style="position:absolute;right:80px;top:56px;height:120px">
+<div class="k">Team</div><h2>Team a+</h2>
+<div class="row" style="gap:22px;justify-content:space-between"><div class="p"><img src="karim.png"><b>Karim Hossam<br>Ghoneim</b></div><div class="p"><img src="ibrahim.png"><b>Ahmed Ibrahim<br>El-Beshlawy</b></div><div class="p"><img src="ashraf.png"><b>Ahmed Ashraf<br>Moussa</b></div><div class="p"><img src="elsaeed.png"><b>Ahmed El-Saeed<br>Ramadan</b></div><div class="p"><img src="magd.png"><b>Ahmed Magd<br>Osman</b></div><div class="p"><img src="ghaly.png"><b>Ahmed Mohamed<br>Ghaly</b></div></div>
+<div style="margin-top:52px;padding-top:28px;border-top:1px solid #d9d5ca;display:flex;align-items:center;gap:44px">
+<div class="k" style="margin:0">Supervisors</div>
+<div style="display:flex;gap:16px;align-items:center"><img src="tamer.png" style="width:96px;height:96px"><b style="font-size:21px">Dr. Tamer Medhat</b></div>
+<b style="font-size:21px">Eng. Hagar Ghazy</b><b style="font-size:21px">Eng. Abdelraouf Hawash</b></div>
+<div class="n">10</div></section>
+
+<section class="s yel"><img src="logo_mark.svg" style="width:150px;position:absolute;left:74px;top:60px">
+<h1 style="font-size:150px;margin-top:190px">Thank you.</h1>
+<p style="margin-top:20px;font-size:34px;font-family:'Bricolage Grotesque';font-weight:700">Questions? <span style="opacity:.55">Are you sure?</span></p>
+<div style="position:absolute;left:80px;bottom:56px;display:flex;align-items:center;gap:16px"><img src="aplus.png" style="height:56px"><div style="font-family:'Geist Mono';font-size:14px;line-height:1.6">TEAM A+<br><span style="opacity:.6">KAFRELSHEIKH UNIVERSITY · FACULTY OF AI</span></div></div>
+<div style="position:absolute;right:80px;bottom:56px;background:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 10px 0 #151515"><img src="qr.svg" style="width:230px;display:block"><div style="font-family:'Geist Mono';font-size:15px;margin-top:12px">github.com/kmoshax/rusure</div></div></section>
+</body></html>

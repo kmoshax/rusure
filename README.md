@@ -22,6 +22,7 @@ Get the two models first: see [Setup](docs/setup.md#models). No robot? The app s
 - [How it works](docs/how-it-works.md)
 - [Hardware](docs/hardware.md): parts, cost, wiring, printing
 - [Setup](docs/setup.md): tools, commands, flashing
+- [Presentation](docs/presentation/rusure.pdf) (PDF) and [circuit diagram](docs/images/wiring.png)
 
 ## Credits
 
