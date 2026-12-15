@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/images/logo.svg" width="120" alt="rusure logo"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" width="120" alt="rusure logo">
+  </picture>
+</p>
 
 <h1 align="center">rusure?</h1>
 
