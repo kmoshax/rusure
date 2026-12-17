@@ -1,4 +1,4 @@
-use esp_idf_svc::hal::gpio::{Gpio13, Gpio14, Gpio27};
+use esp_idf_svc::hal::gpio::{Gpio12, Gpio13, Gpio27};
 use esp_idf_svc::hal::ledc::{config::TimerConfig, LedcDriver, LedcTimerDriver, Resolution, LEDC, TIMER0};
 use esp_idf_svc::hal::prelude::*;
 
@@ -20,7 +20,7 @@ pub struct Servos {
 }
 
 impl Servos {
-    pub fn new(ledc: LEDC, arm_a: Gpio14, arm_b: Gpio27, lift: Gpio13, hz: f32) -> anyhow::Result<Self> {
+    pub fn new(ledc: LEDC, arm_a: Gpio13, arm_b: Gpio12, lift: Gpio27, hz: f32) -> anyhow::Result<Self> {
         let timer = LedcTimerDriver::new(ledc.timer0, &TimerConfig::new().frequency((hz as u32).Hz()).resolution(Resolution::Bits14))?;
         let mut channels = [
             LedcDriver::new(ledc.channel0, &timer, arm_a)?,
@@ -32,6 +32,14 @@ impl Servos {
         }
         let max_duty = channels[0].get_max_duty() as f32;
         Ok(Self { _timer: timer, channels, hz, max_duty })
+    }
+
+    /// Drives only servo `index`; the others go limp.
+    pub fn drive_one(&mut self, index: usize, degrees: f32) {
+        for (i, channel) in self.channels.iter_mut().enumerate() {
+            let duty = if i == index { duty_for(degrees, self.hz, self.max_duty) } else { 0 };
+            let _ = channel.set_duty(duty);
+        }
     }
 
     /// `None` lets every servo go limp.

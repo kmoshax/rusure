@@ -7,7 +7,7 @@ Two servos move two arms that meet at the pen. A third servo lifts the pen.
 
 ![wiring](images/wiring.png)
 
-- Left arm: GPIO14. Right arm: GPIO27. Pen lift: GPIO13.
+- Left arm: GPIO13. Right arm: GPIO12. Pen lift: GPIO27.
 - Servos and camera take 5 V from the breadboard.
 - Join the ESP32 GND with the servo GND.
 

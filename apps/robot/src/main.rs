@@ -1,7 +1,7 @@
 //! rusure robot firmware (ESP32): its own Wi-Fi "rusure-setup", the calibration and drawing page at
 //! http://192.168.71.1, and drawing with the plot crate one stroke at a time.
 //!
-//! Wiring: arm A signal GPIO14, arm B GPIO27, lift GPIO13; servo + to 5V/VIN, - to GND.
+//! Wiring: arm A (left) signal GPIO13, arm B (right) GPIO12, lift GPIO27; servo + to 5V, - to GND.
 
 mod commands;
 mod http;
@@ -27,6 +27,26 @@ use settings::Settings;
 use state::State;
 
 const REPLY_GRACE: Duration = Duration::from_millis(400);
+const HELLO_SWING: f32 = 8.0;
+const HELLO_STEP: Duration = Duration::from_millis(250);
+const HELLO_GAP: Duration = Duration::from_millis(800);
+
+/// At boot each servo wiggles a different number of times, so you can see which wire is on which pin:
+/// GPIO13 (left arm) once, GPIO12 (right arm) twice, GPIO27 (lift) three times.
+fn say_hello(servos: &mut Servos, rest: [f32; state::SERVO_COUNT]) {
+    for (i, &angle) in rest.iter().enumerate() {
+        servos.drive_one(i, angle);
+        sleep(HELLO_STEP);
+        for _ in 0..=i {
+            servos.drive_one(i, angle + HELLO_SWING);
+            sleep(HELLO_STEP);
+            servos.drive_one(i, angle);
+            sleep(HELLO_STEP);
+        }
+        sleep(HELLO_GAP);
+    }
+    servos.drive(None);
+}
 
 fn main() -> anyhow::Result<()> {
     esp_idf_svc::sys::link_patches();
@@ -39,8 +59,10 @@ fn main() -> anyhow::Result<()> {
     let settings = Settings::open(nvs.clone())?;
     let hz = settings.tenths("hz").unwrap_or(DEFAULT_HZ).clamp(MIN_HZ, MAX_HZ);
     let pins = peripherals.pins;
-    let mut servos = Servos::new(peripherals.ledc, pins.gpio14, pins.gpio27, pins.gpio13, hz)?;
+    let mut servos = Servos::new(peripherals.ledc, pins.gpio13, pins.gpio12, pins.gpio27, hz)?;
     let state = Arc::new(Mutex::new(State::new(settings, hz)));
+    let rest = state.lock().unwrap().target;
+    say_hello(&mut servos, rest);
     ota::mark_running_valid();
 
     let _wifi = wifi::start_access_point(peripherals.modem, sysloop, nvs)?;

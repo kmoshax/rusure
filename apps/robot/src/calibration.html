@@ -51,7 +51,7 @@ canvas{width:100%;background:#fff;border:2px solid #1c1b19;border-radius:8px;tou
 </div>
 <div id="arms"></div>
 <div class="card">
-  <h2>Lift servo (GPIO 13)</h2>
+  <h2>Lift servo (GPIO 27)</h2>
   <div class="sub">Do this when the whole robot is built and on the paper. Lower the pen until its tip just touches the paper, then press "Pen is down". Raise it until the pen is a few mm above the paper, then press "Pen is up".</div>
   <div class="ang" id="a2">—</div>
   <div class="btns">
@@ -94,7 +94,7 @@ canvas{width:100%;background:#fff;border:2px solid #1c1b19;border-radius:8px;tou
 </div>
 
 <script>
-const ARMS=[{s:0,name:'Arm A',pin:14},{s:1,name:'Arm B',pin:27}];
+const ARMS=[{s:0,name:'Arm A',pin:13},{s:1,name:'Arm B',pin:12}];
 const PHASE_TEXT={Lift:'Lifting the pen…',Prep:'Getting ready…',Run:'Drawing'};
 const $=id=>document.getElementById(id);
 let S={en:false,target:[90,90,90],trim:[0,0],fwd:[-1,-1],side:[-1,-1],missing:[]};
