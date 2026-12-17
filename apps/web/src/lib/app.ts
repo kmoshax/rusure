@@ -5,6 +5,7 @@ import { toast } from "./toasts.svelte";
 import { createEngine } from "./engine/engine";
 import { splitStrokes } from "./paper";
 import { pingRobot, postStrokes } from "./robot";
+import { shape } from "./shape.svelte";
 
 const ENGINE_POLL_MS = 200;
 
@@ -36,7 +37,7 @@ export function drawPicture(element: SourceMedia | null) {
   const frame = captureFrame(element);
   if (!frame) return;
   session.busy = true;
-  engine.draw({ ...frame, mode: session.style, servo: session.servo, compensate: session.compensate });
+  engine.draw({ ...frame, mode: session.style, servo: session.servo, compensate: session.compensate, geometry: { ...shape.current } });
 }
 
 export function captureAndDraw() {
@@ -48,7 +49,7 @@ export function redrawWithStyle() {
 }
 
 export function resimulate() {
-  if (session.drawing) engine.resimulate(session.drawing.plan, session);
+  if (session.drawing) engine.resimulate(session.drawing.plan, session.drawing.geometry, session);
 }
 
 export async function sendToRobot() {

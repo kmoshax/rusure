@@ -87,6 +87,8 @@ impl State {
         let area = Area {
             y0: saved.tenths("ay0").unwrap_or(default.y0),
             k: saved.tenths("ak").map(|k| k / 100.0).unwrap_or(default.k),
+            l1: saved.tenths("l1").unwrap_or(default.l1),
+            l2: saved.tenths("l2").unwrap_or(default.l2),
             l3: saved.tenths("l3").unwrap_or(default.l3),
         };
         self.area = if area.reachable(REACH_MARGIN) { area } else { default };
@@ -107,11 +109,11 @@ impl State {
         let missing: Vec<String> = c.missing().iter().map(|m| format!("\"{m}\"")).collect();
         let (drawn, total) = self.job.as_ref().map_or((0, 0), |j| (j.drawn(), j.total()));
         format!(
-            r#"{{"en":{},"target":[{},{},{}],"trim":[{},{}],"fwd":[{},{}],"side":[{},{}],"ldn":{},"lup":{},"scale":[{:.3},{:.3}],"area":[{},{:.2}],"l3":{},"speed":{},"hz":{},"band":{},"dither":{},"phase":"{:?}","drawn":{},"total":{},"missing":[{}],"msg":"{}"}}"#,
+            r#"{{"en":{},"target":[{},{},{}],"trim":[{},{}],"fwd":[{},{}],"side":[{},{}],"ldn":{},"lup":{},"scale":[{:.3},{:.3}],"area":[{},{:.2}],"l1":{},"l2":{},"l3":{},"speed":{},"hz":{},"band":{},"dither":{},"phase":"{:?}","drawn":{},"total":{},"missing":[{}],"msg":"{}"}}"#,
             self.enabled,
             num(self.target[0]), num(self.target[1]), num(self.target[2]),
             num(c.trim[0]), num(c.trim[1]), c.fwd[0], c.fwd[1], c.side[0], c.side[1],
-            num(c.ldown), num(c.lup), c.scale[0], c.scale[1], num(self.area.y0), self.area.k, num(self.area.l3), num(self.limits.v_draw), self.hz, num(self.band), num(self.dither), self.phase, drawn, total, missing.join(","), self.msg
+            num(c.ldown), num(c.lup), c.scale[0], c.scale[1], num(self.area.y0), self.area.k, num(self.area.l1), num(self.area.l2), num(self.area.l3), num(self.limits.v_draw), self.hz, num(self.band), num(self.dither), self.phase, drawn, total, missing.join(","), self.msg
         )
     }
 }

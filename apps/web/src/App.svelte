@@ -10,6 +10,7 @@
   import BusyOverlay from "./components/BusyOverlay.svelte";
   import Toasts from "./components/Toasts.svelte";
   import Shortcuts from "./components/Shortcuts.svelte";
+  import SettingsDialog from "./components/settings/SettingsDialog.svelte";
   import { playback } from "./lib/playback.svelte";
   import { source } from "./lib/source.svelte";
   import { loadPictureUrl } from "./lib/app";
@@ -17,6 +18,7 @@
   const MAX_FRAME_SECONDS = 0.1;
 
   let helpOpen = $state(false);
+  let settingsOpen = $state(false);
   let pageCanvas = $state<HTMLCanvasElement>();
 
   onMount(() => {
@@ -37,7 +39,7 @@
   });
 </script>
 
-<Header onhelp={() => (helpOpen = true)} />
+<Header onhelp={() => (helpOpen = true)} onsettings={() => (settingsOpen = true)} />
 
 <main>
   <section class="col">
@@ -54,7 +56,8 @@
 
 <BusyOverlay />
 <Toasts />
-<Shortcuts bind:open={helpOpen} />
+<Shortcuts bind:open={helpOpen} bind:settings={settingsOpen} />
+<SettingsDialog bind:open={settingsOpen} />
 
 <style>
   main { display:grid; grid-template-columns:320px minmax(0,1fr) 340px; gap:16px; padding:16px; min-height:0; }

@@ -1,3 +1,5 @@
+import type { Geometry } from "./geometry";
+
 export type Style = "hatch";
 export type ServoModel = "sg90" | "mg90s" | "ideal";
 export type Point = [number, number];
@@ -15,6 +17,8 @@ export interface SimulationSettings {
 
 export interface EngineDrawing {
   mode: string;
+  /** robot shape this drawing was planned for */
+  geometry: Geometry;
   rotated: boolean;
   pts: Float32Array;
   lens: Uint32Array;

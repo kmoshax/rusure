@@ -5,7 +5,8 @@ import geometry from "./model/scene.json";
 import armsUrl from "./model/arms.glb?url";
 import staticUrl from "./model/static.glb?url";
 import tiltUrl from "./model/tilt.glb?url";
-import { PAGE_WIDTH_MM, PAGE_HEIGHT_MM, PIXELS_PER_MM, pageToRobot, type PaperSurface } from "../paper";
+import { PAGE_WIDTH_MM, PAGE_HEIGHT_MM, PIXELS_PER_MM, type PaperSurface } from "../paper";
+import { DEFAULT_GEOMETRY, elbows, ik, pageToRobot, parkPoint, type Geometry } from "../geometry";
 
 const VIEW_FOV_DEG = 35;
 const CAMERA_FAR = 5000;
@@ -17,7 +18,6 @@ const WIDE_ASPECT = 1.4;
 const PAPER_COLOR = "#fbfaf6";
 const PAPER_LIFT_MM = 0.15;
 const PEN_LIFT_SMOOTHING = 0.35;
-const PARK_POSE = [45, 25, 90, 90] as const;
 const MOVING_PARTS = ["arm", "link_bottom", "link_top", "tube_lock", "arm_lock", "pen"] as const;
 
 type ToModel = (x: number, y: number) => THREE.Vector2;
@@ -33,21 +33,26 @@ function addLights(scene: THREE.Scene) {
   const fill = new THREE.DirectionalLight(0xfff1e0, 0.6); fill.position.set(200, 150, 120); scene.add(fill);
 }
 
-function addPaper(scene: THREE.Scene, toModel: ToModel, paperZ: number): PaperSurface {
+function addPaper(scene: THREE.Scene, toModel: ToModel, paperZ: number): PaperSurface & { place(g: Geometry): void } {
   const canvas = document.createElement("canvas");
   canvas.width = PAGE_WIDTH_MM * PIXELS_PER_MM;
   canvas.height = PAGE_HEIGHT_MM * PIXELS_PER_MM;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const origin = toModel(...pageToRobot(0, 0)), alongU = toModel(...pageToRobot(PAGE_WIDTH_MM, 0)), alongV = toModel(...pageToRobot(0, PAGE_HEIGHT_MM));
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture }));
-  const ex = new THREE.Vector3(alongU.x - origin.x, alongU.y - origin.y, 0), ey = new THREE.Vector3(alongV.x - origin.x, alongV.y - origin.y, 0);
-  const corner = new THREE.Vector3(origin.x, origin.y, paperZ + PAPER_LIFT_MM);
-  const matrix = new THREE.Matrix4().makeBasis(ex, ey.clone().negate(), new THREE.Vector3(0, 0, 1));
-  matrix.setPosition(corner.clone().add(ex.clone().multiplyScalar(.5)).add(ey.clone().multiplyScalar(.5)));
-  mesh.matrixAutoUpdate = false; mesh.matrix.copy(matrix); scene.add(mesh);
+  mesh.matrixAutoUpdate = false; scene.add(mesh);
+  // The paper texture always holds the whole 74 x 90 page; the mesh is the area the arms really draw on.
+  const place = (g: Geometry) => {
+    const origin = toModel(...pageToRobot(g, 0, 0)), alongU = toModel(...pageToRobot(g, PAGE_WIDTH_MM, 0)), alongV = toModel(...pageToRobot(g, 0, PAGE_HEIGHT_MM));
+    const ex = new THREE.Vector3(alongU.x - origin.x, alongU.y - origin.y, 0), ey = new THREE.Vector3(alongV.x - origin.x, alongV.y - origin.y, 0);
+    const corner = new THREE.Vector3(origin.x, origin.y, paperZ + PAPER_LIFT_MM);
+    const matrix = new THREE.Matrix4().makeBasis(ex, ey.clone().negate(), new THREE.Vector3(0, 0, 1));
+    matrix.setPosition(corner.clone().add(ex.clone().multiplyScalar(.5)).add(ey.clone().multiplyScalar(.5)));
+    mesh.matrix.copy(matrix);
+  };
   const context = canvas.getContext("2d")!;
   return {
+    place,
     context,
     refresh: () => { texture.needsUpdate = true; },
     clear: () => { context.fillStyle = PAPER_COLOR; context.fillRect(0, 0, canvas.width, canvas.height); texture.needsUpdate = true; },
@@ -74,12 +79,8 @@ function createOrbitView() {
 
 export async function createTwin(stage: HTMLElement) {
   const [moving, staticBody, tiltingBody] = await Promise.all([armsUrl, staticUrl, tiltUrl].map(loadGlb));
-  const { L1, L2 } = geometry;
   const toModel: ToModel = (x, y) => new THREE.Vector2(geometry.servo_x - y, geometry.box_w / 2 + x);
-  const elbows = (left: number, right: number): [[number, number], [number, number]] => {
-    left *= Math.PI / 180; right *= Math.PI / 180;
-    return [[L1 / 2 + L2 * Math.sin(left), L2 * Math.cos(left)], [-(L1 / 2 + L2 * Math.sin(right)), -L2 * Math.cos(right)]];
-  };
+  let shape: Geometry = { ...DEFAULT_GEOMETRY };
 
   const scene = new THREE.Scene();
   addLights(scene);
@@ -97,16 +98,29 @@ export async function createTwin(stage: HTMLElement) {
   stage.prepend(renderer.domElement);
 
   const pose = (penX: number, penY: number, left: number, right: number, penDown: boolean, snap = false) => {
-    const [elbowA, elbowB] = elbows(left, right), z = geometry.z;
+    const [elbowA, elbowB] = elbows(shape, left, right), z = geometry.z, half = shape.l1 / 2;
     const eA = toModel(...elbowA), eB = toModel(...elbowB), pen = toModel(penX, penY);
-    placeOn(parts.armA, toModel(L1 / 2, 0), eA, z.arm.z); placeOn(parts.armB, toModel(-L1 / 2, 0), eB, z.arm.z);
+    placeOn(parts.armA, toModel(half, 0), eA, z.arm.z); placeOn(parts.armB, toModel(-half, 0), eB, z.arm.z);
     placeOn(parts.linkA, pen, eA, z.link_bottom.z); placeOn(parts.linkB, pen, eB, z.link_top.z);
-    placeOn(parts.lockA, eA, toModel(L1 / 2, 0), z.arm_lock.z_a); placeOn(parts.lockB, eB, toModel(-L1 / 2, 0), z.arm_lock.z_b);
+    placeOn(parts.lockA, eA, toModel(half, 0), z.arm_lock.z_a); placeOn(parts.lockB, eB, toModel(-half, 0), z.arm_lock.z_b);
     placeOn(parts.tube, pen, eA, z.tube_lock.z); parts.pen.position.set(pen.x, pen.y, z.pen.z);
     const tilt = penDown ? 0 : THREE.MathUtils.degToRad(geometry.lift_deg);
     pivot.rotation.y = snap ? tilt : pivot.rotation.y + (tilt - pivot.rotation.y) * PEN_LIFT_SMOOTHING;
   };
-  pose(...PARK_POSE, false, true);
+  /** Rest pose: arms on the near edge of the drawing, pen up. */
+  const park = () => {
+    const [x, y] = parkPoint(shape), angles = ik(shape, x, y) ?? [90, 90];
+    pose(x, y, angles[0], angles[1], false, true);
+  };
+  /** New arm lengths or drawing area: the printed parts are stretched along their length to match. */
+  const setGeometry = (next: Geometry) => {
+    shape = { ...next };
+    for (const arm of [parts.armA, parts.armB]) arm.scale.y = shape.l2 / geometry.L2;
+    for (const link of [parts.linkA, parts.linkB]) link.scale.y = shape.l3 / geometry.L3;
+    paper.place(shape);
+  };
+  setGeometry(shape);
+  park();
   paper.clear();
 
   const resize = () => {
@@ -124,6 +138,8 @@ export async function createTwin(stage: HTMLElement) {
 
   return {
     pose,
+    park,
+    setGeometry,
     paper,
     flyHome: () => flyTo(HOME_VIEW.position.clone(), HOME_VIEW.target.clone()),
     flyTop: () => flyTo(new THREE.Vector3(HOME_VIEW.target.x, HOME_VIEW.target.y - 1, TOP_VIEW_HEIGHT), HOME_VIEW.target.clone()),

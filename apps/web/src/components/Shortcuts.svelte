@@ -3,7 +3,7 @@
   import { playback } from "../lib/playback.svelte";
   import { captureAndDraw } from "../lib/app";
 
-  let { open = $bindable(false) }: { open?: boolean } = $props();
+  let { open = $bindable(false), settings = $bindable(false) }: { open?: boolean; settings?: boolean } = $props();
 
   const SEEK_STEP_SECONDS = 5;
   const SHORTCUTS: [string, string[]][] = [
@@ -14,12 +14,14 @@
     ["Slower / faster", ["[", "]"]],
     ["Reset / top view", ["V", "T"]],
     ["Paste an image", ["Ctrl", "V"]],
+    ["Robot settings", [","]],
   ];
 
   function onKey(e: KeyboardEvent) {
     const target = e.target as HTMLElement;
     if (target.matches?.("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
     if (open) { open = false; e.preventDefault(); return; }
+    if (settings) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (key === " ") { e.preventDefault(); playback.togglePlay(); }
     else if (key === "Enter" && target === document.body) { e.preventDefault(); captureAndDraw(); }
@@ -29,6 +31,7 @@
     else if (key === "v") playback.twin?.flyHome();
     else if (key === "t") playback.twin?.flyTop();
     else if (key === "?") open = true;
+    else if (key === ",") settings = true;
   }
 </script>
 

@@ -95,7 +95,14 @@ impl State {
             }
             "area" => {
                 self.ensure_idle()?;
-                let area = Area { y0: q.num("y0").unwrap_or(self.area.y0), k: q.num("k").unwrap_or(self.area.k), l3: q.num("l3").unwrap_or(self.area.l3) };
+                let now = self.area;
+                let area = Area {
+                    y0: q.num("y0").unwrap_or(now.y0),
+                    k: q.num("k").unwrap_or(now.k),
+                    l1: q.num("l1").unwrap_or(now.l1),
+                    l2: q.num("l2").unwrap_or(now.l2),
+                    l3: q.num("l3").unwrap_or(now.l3),
+                };
                 if !area.reachable(REACH_MARGIN) {
                     return Err("the arms cannot reach all of this area".into());
                 }
@@ -103,6 +110,8 @@ impl State {
                 self.machine = area.machine();
                 self.settings.put_tenths("ay0", area.y0)?;
                 self.settings.put_tenths("ak", area.k * 100.0)?;
+                self.settings.put_tenths("l1", area.l1)?;
+                self.settings.put_tenths("l2", area.l2)?;
                 self.settings.put_tenths("l3", area.l3)?;
             }
             "hz" => {

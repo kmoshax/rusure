@@ -1,4 +1,5 @@
 import type { Point } from "./types";
+import type { Geometry } from "./geometry";
 
 export const ROBOT_URL = "http://192.168.71.1";
 
@@ -20,3 +21,39 @@ export async function pingRobot(): Promise<boolean> {
     return false;
   }
 }
+
+/** The robot's answer to every /api call (only the parts the app reads). */
+export interface RobotState {
+  area: [number, number];
+  l1?: number;
+  l2?: number;
+  l3: number;
+  speed: number;
+  missing: string[];
+  msg: string;
+}
+
+/** One firmware command, e.g. robotCommand("goto", { u: 10, v: 20 }). Throws with the robot's own error text. */
+export async function robotCommand(cmd: string, args: Record<string, number | string> = {}): Promise<RobotState> {
+  const query = new URLSearchParams({ cmd, ...Object.fromEntries(Object.entries(args).map(([k, v]) => [k, String(v)])) });
+  const response = await fetch(`${ROBOT_URL}/api?${query}`, { signal: AbortSignal.timeout(4000), cache: "no-store" });
+  const reply = await response.json().catch(() => ({}));
+  if (!response.ok || reply.error) throw new Error(reply.error || "HTTP " + response.status);
+  return reply;
+}
+
+/** Servos must be powered before they move; the robot ignores this while it is drawing. */
+export async function robotMove(cmd: string, args: Record<string, number | string> = {}) {
+  await robotCommand("enable", { v: 1 });
+  return robotCommand(cmd, args);
+}
+
+export const geometryOf = (state: RobotState, fallback: Geometry): Geometry => ({
+  l1: state.l1 ?? fallback.l1,
+  l2: state.l2 ?? fallback.l2,
+  l3: state.l3,
+  y0: state.area[0],
+  k: state.area[1],
+});
+
+export const saveGeometry = (g: Geometry) => robotCommand("area", { l1: g.l1, l2: g.l2, l3: g.l3, y0: g.y0, k: g.k });

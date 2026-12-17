@@ -64,11 +64,15 @@ impl Cal {
     }
 }
 
-/// Where the 74 x 90 page lands on the paper: shrunk by `k`, `y0` mm in front of the servo axis.
-#[derive(Clone, Copy, Debug)]
+/// The robot's shape and where the 74 x 90 page lands on the paper: shrunk by `k`, `y0` mm in front of the servo axis.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Area {
     pub y0: f32,
     pub k: f32,
+    /// distance between the two servo axes
+    pub l1: f32,
+    /// servo-to-elbow arm
+    pub l2: f32,
     /// elbow-to-pen link. The design says 70 mm; the printed robot measured ~75 mm.
     pub l3: f32,
 }
@@ -76,19 +80,28 @@ pub struct Area {
 impl Default for Area {
     fn default() -> Self {
         // close to the box the pen lifts off, so the page starts 5 cm in front of it (front wall at y = 12.8)
-        Self { y0: 63.0, k: 0.64, l3: 75.0 }
+        Self { y0: 63.0, k: 0.64, l1: 25.8, l2: 60.0, l3: 75.0 }
     }
 }
+
+/// Allowed ranges, so a typo cannot make an impossible robot.
+pub const L1_RANGE: core::ops::RangeInclusive<f32> = 0.0..=80.0;
+pub const LINK_RANGE: core::ops::RangeInclusive<f32> = 20.0..=150.0;
 
 impl Area {
     pub fn machine(&self) -> Machine {
         // park at the near edge of the page: closer to the box the raised pen still drags on the paper
-        Machine { l3: self.l3, page_w: PAGE_W * self.k, page_h: PAGE_H * self.k, page_y0: self.y0, park: Pt::new(0.0, self.y0), ..Machine::default() }
+        Machine { l1: self.l1, l2: self.l2, l3: self.l3, page_w: PAGE_W * self.k, page_h: PAGE_H * self.k, page_y0: self.y0, park: Pt::new(0.0, self.y0), ..Machine::default() }
     }
 
     /// Every point of the page reachable with both servo angles inside [margin, 180 - margin]?
     pub fn reachable(&self, margin: f32) -> bool {
-        if !(0.3..=1.0).contains(&self.k) || !(20.0..=100.0).contains(&self.y0) || !(60.0..=90.0).contains(&self.l3) {
+        if !(0.3..=1.0).contains(&self.k)
+            || !(20.0..=150.0).contains(&self.y0)
+            || !L1_RANGE.contains(&self.l1)
+            || !LINK_RANGE.contains(&self.l2)
+            || !LINK_RANGE.contains(&self.l3)
+        {
             return false;
         }
         let m = self.machine();
@@ -194,10 +207,19 @@ mod tests {
     #[test]
     fn area_limits() {
         assert!(Area::default().reachable(MARGIN));
-        assert!(!Area { y0: 50.0, k: 1.0, l3: 75.0 }.reachable(MARGIN), "full page this far out is not reachable");
-        assert!(!Area { y0: 10.0, k: 0.5, l3: 75.0 }.reachable(MARGIN));
+        assert!(!Area { y0: 50.0, k: 1.0, ..Area::default() }.reachable(MARGIN), "full page this far out is not reachable");
+        assert!(!Area { y0: 10.0, k: 0.5, ..Area::default() }.reachable(MARGIN));
         let near = Area::default().machine().page_to_robot(Pt::new(0.0, 0.0));
         assert!(near.y >= 62.9, "nothing is drawn closer than y0");
+    }
+
+    #[test]
+    fn longer_arms_reach_a_bigger_page() {
+        let small = Area::default();
+        let big = Area { k: 0.9, l2: 80.0, l3: 95.0, ..small };
+        assert!(!Area { k: 0.9, ..small }.reachable(MARGIN), "stock arms cannot draw this big");
+        assert!(big.reachable(MARGIN), "longer arms can");
+        assert_eq!(big.machine().l2, 80.0);
     }
 
     #[test]

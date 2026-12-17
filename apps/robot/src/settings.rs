@@ -3,8 +3,8 @@ use esp_idf_svc::nvs::{EspDefaultNvsPartition, EspNvs, NvsDefault};
 // Keeps the old project name on purpose: renaming it would lose the saved calibration.
 const NAMESPACE: &str = "rassam";
 
-const ALL_KEYS: [&str; 17] = [
-    "trim0", "trim1", "fwd0", "fwd1", "hand0", "hand1", "ldown", "lup", "scl0", "scl1", "ay0", "ak", "l3", "vdraw", "hz", "band", "dith",
+const ALL_KEYS: [&str; 19] = [
+    "trim0", "trim1", "fwd0", "fwd1", "hand0", "hand1", "ldown", "lup", "scl0", "scl1", "ay0", "ak", "l1", "l2", "l3", "vdraw", "hz", "band", "dith",
 ];
 
 /// Calibration kept in NVS as integers: most values in tenths, arm scales in thousandths.

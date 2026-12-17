@@ -2,9 +2,11 @@ import { session } from "./session.svelte";
 import { drawSimulatedInk, PLAN_STRIDE, type PaperSurface } from "./paper";
 import type { Drawing } from "./types";
 import type { Twin } from "./twin/twin";
+import { ik, type Geometry } from "./geometry";
+import { shape } from "./shape.svelte";
 
 export const SPEEDS = [1, 2, 4, 8, 16];
-const DEFAULT_SPEED = 4;
+const DEFAULT_SPEED = 16;
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const totalTimeOf = (drawing: Drawing) => drawing.plan[drawing.plan.length - PLAN_STRIDE];
@@ -30,7 +32,26 @@ class Playback {
 
   attachTwin(twin: Twin) {
     this.twin = twin;
+    twin.setGeometry(session.drawing?.geometry ?? shape.current);
     this.addSurface(twin.paper);
+  }
+
+  /** Show a new robot shape in 3D before any drawing uses it. */
+  showGeometry(geometry: Geometry) {
+    this.twin?.setGeometry(geometry);
+    if (!session.drawing) this.twin?.park();
+  }
+
+  /** Move the 3D pen by hand (calibration). Stops the playback; false if the arms cannot reach. */
+  moveBy(geometry: Geometry, x: number, y: number, penDown: boolean): boolean {
+    const angles = ik(geometry, x, y);
+    if (!angles) return false;
+    this.playing = false;
+    this.twin?.setGeometry(geometry);
+    this.twin?.pose(x, y, angles[0], angles[1], penDown, true);
+    this.penDown = penDown;
+    this.servoAngles = angles;
+    return true;
   }
 
   private advanceStep(drawing: Drawing) {
@@ -57,6 +78,7 @@ class Playback {
   seek(target: number) {
     const drawing = session.drawing;
     if (!drawing) return;
+    this.twin?.setGeometry(drawing.geometry);
     this.time = clamp(target, 0, totalTimeOf(drawing));
     this.step = 0;
     this.advanceStep(drawing);

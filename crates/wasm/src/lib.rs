@@ -1,7 +1,8 @@
 //! Browser API (wasm-bindgen): flat typed arrays in and out.
 //! Strokes travel as `pts` (x0, y0, x1, y1, ... in page mm) + `lens` (points per stroke).
 
-use plot::{planner, servo, Machine, Pt, Stroke};
+use plot::calibration::Area;
+use plot::{planner, servo, Pt, Stroke};
 use vision::{Img, Mode, Models};
 use wasm_bindgen::prelude::*;
 
@@ -98,47 +99,44 @@ impl Engine {
     }
 }
 
+/// Robot shape from the browser: [l1, l2, l3, y0, k] (mm, mm, mm, mm, page scale), as `plot::calibration::Area`.
+fn area(geometry: &[f32]) -> Result<Area, JsError> {
+    match *geometry {
+        [l1, l2, l3, y0, k] => Ok(Area { l1, l2, l3, y0, k }),
+        _ => Err(JsError::new("geometry must be [l1, l2, l3, y0, k]")),
+    }
+}
+
 /// Planned motion: [t, x, y, down, ...] in the robot frame. fast = our planner, else the naive one.
+/// The page is shrunk and placed by `geometry` exactly like the robot does before drawing.
 #[wasm_bindgen]
-pub fn plan(pts: &[f32], lens: &[u32], fast: bool) -> Vec<f32> {
+pub fn plan(pts: &[f32], lens: &[u32], fast: bool, geometry: &[f32]) -> Result<Vec<f32>, JsError> {
+    let area = area(geometry)?;
     let lim = if fast { planner::Limits::default() } else { planner::Limits::naive() };
-    planner::plan(&Machine::default(), &unflatten(pts, lens), &lim)
+    Ok(planner::plan(&area.machine(), &area.fit(unflatten(pts, lens)), &lim)
         .into_iter()
         .flat_map(|s| [s.t, s.p.x, s.p.y, s.down as u8 as f32])
-        .collect()
+        .collect())
 }
 
 /// Per set-point of `plan`: the real pen position (robot frame) after the servo model and the real
 /// servo angles: [x, y, left_deg, right_deg, ...], NaN where unreachable. servo: "mg90s" | "sg90" | "ideal".
 #[wasm_bindgen]
-pub fn simulate(plan_flat: &[f32], servo_kind: &str, compensate: bool, seed: u32) -> Vec<f32> {
-    let m = Machine::default();
+pub fn simulate(plan_flat: &[f32], servo_kind: &str, compensate: bool, seed: u32, geometry: &[f32]) -> Result<Vec<f32>, JsError> {
+    let m = area(geometry)?.machine();
     let spec = match servo_kind {
         "sg90" => servo::ServoSpec::SG90,
         "ideal" => servo::ServoSpec::IDEAL,
         _ => servo::ServoSpec::MG90S,
     };
     let mut arms = servo::SimArms::new(spec, compensate.then_some(spec.band), seed as u64);
-    plan_flat
+    Ok(plan_flat
         .chunks_exact(4)
         .flat_map(|c| match arms.move_to(&m, Pt::new(c[1], c[2])) {
             Some(pose) => [pose.pen.x, pose.pen.y, pose.left_deg, pose.right_deg],
             None => [f32::NAN; 4],
         })
-        .collect()
-}
-
-/// Elbow positions for servo angles: [ax, ay, bx, by] (robot frame).
-#[wasm_bindgen]
-pub fn elbows(left: f32, right: f32) -> Vec<f32> {
-    let (a, b) = Machine::default().elbows(left, right);
-    vec![a.x, a.y, b.x, b.y]
-}
-
-#[wasm_bindgen]
-pub fn page_to_robot(u: f32, v: f32) -> Vec<f32> {
-    let p = Machine::default().page_to_robot(Pt::new(u, v));
-    vec![p.x, p.y]
+        .collect())
 }
 
 #[cfg(test)]

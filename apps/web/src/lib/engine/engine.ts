@@ -1,5 +1,6 @@
 import type { DrawRequest, WorkerReply } from "./engine.worker";
 import type { EngineDrawing, SimulationSettings } from "../types";
+import type { Geometry } from "../geometry";
 
 interface EngineEvents {
   onReady(): void;
@@ -19,6 +20,6 @@ export function createEngine({ onReady, onDrawing, onSimulation, onError }: Engi
   };
   return {
     draw: (request: DrawRequest) => worker.postMessage({ type: "draw", id: ++latestJob, ...request }),
-    resimulate: (plan: Float32Array, { servo, compensate }: SimulationSettings) => worker.postMessage({ type: "resim", plan, servo, compensate }),
+    resimulate: (plan: Float32Array, geometry: Geometry, { servo, compensate }: SimulationSettings) => worker.postMessage({ type: "resim", plan, geometry, servo, compensate }),
   };
 }
