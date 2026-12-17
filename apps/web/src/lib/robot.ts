@@ -10,3 +10,13 @@ export async function postStrokes(strokes: Point[][]) {
   const reply = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(reply.error || "HTTP " + response.status);
 }
+
+/** True when the robot answers on its Wi-Fi. */
+export async function pingRobot(): Promise<boolean> {
+  try {
+    const response = await fetch(ROBOT_URL + "/api?cmd=state", { signal: AbortSignal.timeout(2500), cache: "no-store" });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

@@ -4,7 +4,7 @@ import { source, captureFrame, type SourceMedia } from "./source.svelte";
 import { toast } from "./toasts.svelte";
 import { createEngine } from "./engine/engine";
 import { splitStrokes } from "./paper";
-import { postStrokes } from "./robot";
+import { pingRobot, postStrokes } from "./robot";
 
 const ENGINE_POLL_MS = 200;
 
@@ -65,3 +65,10 @@ export function loadPictureUrl(url: string) {
 }
 
 source.onPicture = drawPicture;
+
+const ROBOT_PING_MS = 4000;
+async function watchRobot() {
+  session.robotOnline = await pingRobot();
+  setTimeout(watchRobot, ROBOT_PING_MS);
+}
+watchRobot();

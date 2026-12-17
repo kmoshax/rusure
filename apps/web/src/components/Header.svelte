@@ -8,14 +8,14 @@
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
-    <div><h1>rusure</h1><small>Drawing robot simulator</small></div>
+    <div><h1>rusure</h1><small>Squint to see it</small></div>
   </div>
   <div class="status">
     {#if session.engineReady}<Badge text="Engine ready" state="on" />
     {:else if session.engineFailed}<Badge text="Engine failed" state="bad" />
     {:else}<Badge text="Loading engine…" state="wait" />{/if}
     {#if session.robotOnline}<Badge text="Robot online" state="on" />
-    {:else}<Badge text="Robot offline · simulating" />{/if}
+    {:else}<Badge text="Robot not connected" />{/if}
   </div>
   <div class="grow"></div>
   <span class="privacy" title="Images are processed locally with Rust compiled to WebAssembly.">

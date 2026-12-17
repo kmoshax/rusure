@@ -5,7 +5,7 @@ class Session {
   engineFailed = $state(false);
   robotOnline = $state(false);
   busy = $state(false);
-  style = $state<Style>("auto");
+  style = $state<Style>("hatch");
   servo = $state<ServoModel>("sg90");
   compensate = $state(true);
   showTravel = $state(false);

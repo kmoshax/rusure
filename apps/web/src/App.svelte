@@ -6,7 +6,6 @@
   import TwinView from "./components/TwinView.svelte";
   import PaperPreview from "./components/PaperPreview.svelte";
   import Stats from "./components/Stats.svelte";
-  import SimulationSettings from "./components/SimulationSettings.svelte";
   import ExportCard from "./components/ExportCard.svelte";
   import BusyOverlay from "./components/BusyOverlay.svelte";
   import Toasts from "./components/Toasts.svelte";
@@ -49,7 +48,6 @@
   <section class="col right">
     <PaperPreview bind:canvas={pageCanvas} />
     <Stats />
-    <SimulationSettings />
     <ExportCard {pageCanvas} />
   </section>
 </main>
@@ -68,5 +66,8 @@
   @media (max-width: 760px) {
     main { display:flex; flex-direction:column; overflow:visible; padding:12px; gap:12px; }
     .col { overflow:visible; gap:12px; }
+    /* Phone: the drawing and the send button come before the 3D view. */
+    .right { order:2; }
+    main > :global(:not(.col)) { order:3; }
   }
 </style>

@@ -1,7 +1,8 @@
 //! Picture -> pen strokes on the 74 x 90 mm page, ordered for the robot.
 //! * graphic: flat pictures (logos, text, icons), traced exactly;
 //! * portrait: a face was found, so a face crop goes through the line-art model, plus a person mask;
-//! * picture: anything else, the whole picture through the line-art model.
+//! * picture: anything else, the whole picture through the line-art model;
+//! * hatch: light cross-hatching that hides servo play, no neural net (see `draw_squint`).
 
 mod img;
 mod models;
@@ -13,7 +14,7 @@ pub use img::Img;
 pub use models::Models;
 pub use strokes::total_len;
 
-use modes::{graphic, photo, Traced};
+use modes::{graphic, photo, squint, Traced};
 use plot::{path, Machine, Pt, Stroke};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +23,7 @@ pub enum Mode {
     Graphic,
     Portrait,
     Picture,
+    Hatch,
 }
 
 impl Mode {
@@ -31,6 +33,7 @@ impl Mode {
             "graphic" => Mode::Graphic,
             "portrait" => Mode::Portrait,
             "picture" => Mode::Picture,
+            "hatch" => Mode::Hatch,
             _ => Mode::Auto,
         }
     }
@@ -41,6 +44,7 @@ impl Mode {
             Mode::Graphic => "graphic",
             Mode::Portrait => "portrait",
             Mode::Picture => "picture",
+            Mode::Hatch => "hatch",
         }
     }
 }
@@ -57,6 +61,8 @@ pub struct Drawing {
 const MIN_FACE_SCORE: f32 = 0.85;
 const GRAPHIC_JOIN_MM: f32 = 0.5;
 const PHOTO_JOIN_MM: f32 = 0.8;
+const SQUINT_JOIN_MM: f32 = 0.3;
+const HATCH_GAP_MM: f32 = 1.25;
 
 impl Drawing {
     fn ordered(mode: Mode, traced: Traced, join_mm: f32) -> Drawing {
@@ -70,7 +76,19 @@ fn pen_start() -> Pt {
     m.robot_to_page(m.park)
 }
 
+/// Styles that need no neural net: hatch and graphic. Other modes give None.
+pub fn draw_squint(im: &Img, mode: Mode) -> Option<Drawing> {
+    match mode {
+        Mode::Hatch => Some(Drawing::ordered(mode, squint::hatch(im, HATCH_GAP_MM), SQUINT_JOIN_MM)),
+        Mode::Graphic => Some(Drawing::ordered(mode, graphic::graphic(im, &graphic::GraphicCfg::default()).0, GRAPHIC_JOIN_MM)),
+        _ => None,
+    }
+}
+
 pub fn draw(models: &Models, im: &Img, mode: Mode) -> Result<Drawing, String> {
+    if let Some(d) = draw_squint(im, mode).filter(|_| mode != Mode::Graphic) {
+        return Ok(d);
+    }
     let error = |e: tract_onnx::prelude::TractError| e.to_string();
     let forced_graphic = mode == Mode::Graphic;
     if forced_graphic || (mode == Mode::Auto && graphic::is_graphic(im)) {

@@ -1,4 +1,4 @@
-export type Style = "auto" | "portrait" | "graphic" | "picture";
+export type Style = "hatch";
 export type ServoModel = "sg90" | "mg90s" | "ideal";
 export type Point = [number, number];
 

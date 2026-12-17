@@ -59,6 +59,26 @@ impl Drawing {
     }
 }
 
+fn to_js(d: vision::Drawing) -> Drawing {
+    let (pts, lens) = flatten(&d.strokes);
+    Drawing {
+        mode: d.mode.name().to_string(),
+        rotated: d.rotated,
+        pts,
+        lens,
+        preview: d.preview.to_gray8(),
+        preview_w: d.preview.w as u32,
+        preview_h: d.preview.h as u32,
+    }
+}
+
+/// Styles that need no models. style: "hatch" | "graphic".
+#[wasm_bindgen]
+pub fn draw_squint(rgba: &[u8], w: u32, h: u32, style: &str) -> Result<Drawing, JsError> {
+    let im = Img::from_rgba8(w as usize, h as usize, rgba);
+    vision::draw_squint(&im, Mode::from_name(style)).map(to_js).ok_or_else(|| JsError::new(&("unknown style: ".to_string() + style)))
+}
+
 #[wasm_bindgen]
 pub struct Engine {
     models: Models,
@@ -71,20 +91,10 @@ impl Engine {
         Ok(Engine { models: Models::load(yunet, line_art).map_err(|e| JsError::new(&e.to_string()))? })
     }
 
-    /// rgba: canvas ImageData bytes. mode: "auto" | "graphic" | "portrait" | "picture".
+    /// rgba: canvas ImageData bytes. mode: "hatch" | "graphic" | "auto" | "portrait" | "picture".
     pub fn draw(&self, rgba: &[u8], w: u32, h: u32, mode: &str) -> Result<Drawing, JsError> {
         let im = Img::from_rgba8(w as usize, h as usize, rgba);
-        let d = vision::draw(&self.models, &im, Mode::from_name(mode)).map_err(|e| JsError::new(&e))?;
-        let (pts, lens) = flatten(&d.strokes);
-        Ok(Drawing {
-            mode: d.mode.name().to_string(),
-            rotated: d.rotated,
-            pts,
-            lens,
-            preview: d.preview.to_gray8(),
-            preview_w: d.preview.w as u32,
-            preview_h: d.preview.h as u32,
-        })
+        vision::draw(&self.models, &im, Mode::from_name(mode)).map(to_js).map_err(|e| JsError::new(&e))
     }
 }
 
